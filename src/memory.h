@@ -1,29 +1,22 @@
-#include <iostream>
+#ifndef MEMORY_H
+#define MEMORY_H
+
+#include <cstdint>
 #include <fstream>
 #include <string>
-#include <cstdint>
 
-uint8_t RAM[65536]; // 64KB of RAM
-uint8_t ROM[65536]; // 64KB of ROM
+extern uint8_t RAM[65536];
+extern uint8_t ROM[65536];
 
-bool loadrom(const char* filename) {
-    std::ifstream file(filename, std::ios::binary);
-    if (!file.is_open()) {
-        return false;
-    }
+bool loadrom(const char* filename);
 
-    size_t address = 0;
-    std::string line;
-    while (std::getline(file, line) && address < 65536) {
-        for (char c : line) {
-            if (address >= 65536) break;
-            ROM[address++] = static_cast<uint8_t>(c);
-        }
-        if (address < 65536) {
-            ROM[address++] = '\n';
-        }
-    }
-
-    file.close();
-    return true;
+inline uint16_t read_word(uint16_t addr) {
+    return (ROM[addr] << 8) | ROM[addr + 1];
 }
+
+inline void write_word(uint16_t addr, uint16_t value) {
+    RAM[addr] = (value >> 8) & 0xFF;
+    RAM[addr + 1] = value & 0xFF;
+}
+
+#endif
